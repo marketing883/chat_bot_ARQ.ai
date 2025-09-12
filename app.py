@@ -77,8 +77,7 @@ model=LLM
 # Chat history management
 chat_store = {}
 
-def get_session_history
-(session_id: str) -> BaseChatMessageHistory:
+def get_session_history(session_id: str) -> BaseChatMessageHistory:
     if session_id not in chat_store:
         chat_store[session_id] = ChatMessageHistory()
     return chat_store[session_id]
