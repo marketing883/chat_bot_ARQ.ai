@@ -1,23 +1,29 @@
-# Python cache
+# Python
 __pycache__/
 *.py[cod]
+*.pyo
+*.pyd
 
-# Virtual environment
+# Virtual environments
 venv/
-.env/
+env/
 
-# IDE settings
-.vscode/
-.idea/
+# Environment files
+.env
+*.env
 
 # Logs
 *.log
+
+# IDE/editor settings
+.vscode/
+.idea/
 
 # OS files
 .DS_Store
 Thumbs.db
 
-echo venv/ > .gitignore
-echo __pycache__/ >> .gitignore
-echo .env >> .gitignore
-
+# Node.js frontend (if exists)
+node_modules/
+dist/
+build/
