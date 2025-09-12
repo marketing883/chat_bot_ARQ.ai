@@ -1,0 +1,605 @@
+{
+  "name": "ACI – Research Stack (Single Contact) with Sources & Scoring",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-1240, -20]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            { "name": "full_name", "value": "Mohamed Arshad Kuthubdeen" },
+            { "name": "title", "value": "Group Head of IT" },
+            { "name": "company", "value": "Alserkal Group" },
+            { "name": "industry", "value": "Conglomerate / Diversified" },
+            { "name": "country", "value": "United Arab Emirates" },
+            { "name": "linkedin_url", "value": "" },
+            { "name": "personal_site", "value": "" },
+            { "name": "region_focus", "value": "MENA" },
+            { "name": "max_meetings", "value": "30" }
+          ]
+        }
+      },
+      "id": "inputs",
+      "name": "INPUTS (edit me)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [-1040, -20]
+    },
+    {
+      "parameters": {
+        "functionCode": "const now = new Date().toISOString();\nreturn [{ json: { ...$json, iso_utc_now: now } }];"
+      },
+      "id": "add_time",
+      "name": "Add iso_utc_now",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 2,
+      "position": [-860, -20]
+    },
+    {
+      "parameters": {
+        "functionCode": "const q1 = `${$json.full_name} ${$json.title} ${$json.company}`;\nconst q2 = `${$json.company} press release`;\nconst q3 = `${$json.full_name} interview OR panel OR keynote`;\nconst q4 = `site:linkedin.com/in \\\"${$json.full_name}\\\" ${$json.company}`;\nreturn [{ json: { ...$json, queries_person_company: [q1, q2, q3, q4] } }];"
+      },
+      "id": "build_queries_pc",
+      "name": "Build queries (person/company)",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 2,
+      "position": [-680, -20]
+    },
+    {
+      "parameters": {
+        "authentication": "none",
+        "requestMethod": "GET",
+        "url": "https://serpapi.com/search.json",
+        "jsonParameters": true,
+        "options": { "response": { "responseFormat": "json" } },
+        "queryParametersUi": {
+          "parameter": [
+            { "name": "engine", "value": "google" },
+            { "name": "api_key", "value": "REPLACE_WITH_SERPAPI_KEY" },
+            { "name": "num", "value": "10" },
+            { "name": "q", "value": "={{$json[\"queries_person_company\"][0]}}" }
+          ]
+        }
+      },
+      "id": "serp_person1",
+      "name": "HTTP Request – SerpAPI (person/company #1)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [-500, -120]
+    },
+    {
+      "parameters": {
+        "authentication": "none",
+        "requestMethod": "GET",
+        "url": "https://serpapi.com/search.json",
+        "jsonParameters": true,
+        "options": { "response": { "responseFormat": "json" } },
+        "queryParametersUi": {
+          "parameter": [
+            { "name": "engine", "value": "google" },
+            { "name": "api_key", "value": "REPLACE_WITH_SERPAPI_KEY" },
+            { "name": "num", "value": "10" },
+            { "name": "q", "value": "={{$json[\"queries_person_company\"][1]}}" }
+          ]
+        }
+      },
+      "id": "serp_person2",
+      "name": "HTTP Request – SerpAPI (person/company #2)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [-500, -20]
+    },
+    {
+      "parameters": {
+        "authentication": "none",
+        "requestMethod": "GET",
+        "url": "https://serpapi.com/search.json",
+        "jsonParameters": true,
+        "options": { "response": { "responseFormat": "json" } },
+        "queryParametersUi": {
+          "parameter": [
+            { "name": "engine", "value": "google" },
+            { "name": "api_key", "value": "REPLACE_WITH_SERPAPI_KEY" },
+            { "name": "num", "value": "10" },
+            { "name": "q", "value": "={{$json[\"queries_person_company\"][2]}}" }
+          ]
+        }
+      },
+      "id": "serp_person3",
+      "name": "HTTP Request – SerpAPI (person/company #3)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [-500, 80]
+    },
+    {
+      "parameters": {
+        "authentication": "none",
+        "requestMethod": "GET",
+        "url": "https://serpapi.com/search.json",
+        "jsonParameters": true,
+        "options": { "response": { "responseFormat": "json" } },
+        "queryParametersUi": {
+          "parameter": [
+            { "name": "engine", "value": "google" },
+            { "name": "api_key", "value": "REPLACE_WITH_SERPAPI_KEY" },
+            { "name": "num", "value": "10" },
+            { "name": "q", "value": "={{$json[\"queries_person_company\"][3]}}" }
+          ]
+        }
+      },
+      "id": "serp_person4",
+      "name": "HTTP Request – SerpAPI (person/company #4)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [-500, 180]
+    },
+    {
+      "parameters": {
+        "functionCode": "function pick(results){\n  const arr = (results.organic_results||[]).map(r=>({title:r.title||'',snippet:r.snippet||'',link:r.link||'',date:r.date||''}));\n  return arr;\n}\nconst a = pick($items(\"HTTP Request – SerpAPI (person/company #1)\",0,0).json||{});\nconst b = pick($items(\"HTTP Request – SerpAPI (person/company #2)\",0,0).json||{});\nconst c = pick($items(\"HTTP Request – SerpAPI (person/company #3)\",0,0).json||{});\nconst d = pick($items(\"HTTP Request – SerpAPI (person/company #4)\",0,0).json||{});\nconst all = [...a,...b,...c,...d];\n// de-dupe by link\nconst seen = new Set();\nconst dedup = [];\nfor (const x of all){ if (x.link && !seen.has(x.link)){ seen.add(x.link); dedup.push(x);} }\nreturn [{ json: { ...$json, sources_pc: dedup.slice(0,15) } }];"
+      },
+      "id": "collect_pc_sources",
+      "name": "Collect person/company SOURCES",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 2,
+      "position": [-300, -20]
+    },
+    {
+      "parameters": {
+        "functionCode": "const q = `${$json.industry} ${$json.region_focus} trends regulations 2025 site:gov OR site:.gov OR site:org`;\nreturn [{ json: { ...$json, query_industry: q } }];"
+      },
+      "id": "build_query_industry",
+      "name": "Build query (industry)",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 2,
+      "position": [-1160, 300]
+    },
+    {
+      "parameters": {
+        "authentication": "none",
+        "requestMethod": "GET",
+        "url": "https://serpapi.com/search.json",
+        "jsonParameters": true,
+        "options": { "response": { "responseFormat": "json" } },
+        "queryParametersUi": {
+          "parameter": [
+            { "name": "engine", "value": "google" },
+            { "name": "api_key", "value": "REPLACE_WITH_SERPAPI_KEY" },
+            { "name": "num", "value": "10" },
+            { "name": "q", "value": "={{$json[\"query_industry\"]}}" }
+          ]
+        }
+      },
+      "id": "serp_industry",
+      "name": "HTTP Request – SerpAPI (industry)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [-960, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "const arr = ($json.organic_results||[]).map(r=>({title:r.title||'',snippet:r.snippet||'',link:r.link||'',date:r.date||''}));\nreturn [{ json: { ...$items(\"Add iso_utc_now\",0,0).json, sources_industry: arr.slice(0,12) } }];"
+      },
+      "id": "collect_industry_sources",
+      "name": "Collect industry SOURCES",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 2,
+      "position": [-760, 300]
+    },
+    {
+      "parameters": {
+        "authentication": "none",
+        "requestMethod": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "jsonParameters": true,
+        "options": { "response": { "responseFormat": "json" } },
+        "headerParametersUi": {
+          "parameter": [
+            { "name": "Authorization", "value": "Bearer REPLACE_WITH_OPENAI_API_KEY" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "bodyParametersJson": "={\n  \"model\": \"gpt-4o-mini\",\n  \"temperature\": 0.2,\n  \"response_format\": {\"type\":\"json_object\"},\n  \"messages\": [\n    {\"role\":\"system\",\"content\": \"You are a senior GTM research analyst. Produce concise, source-backed intelligence on a specific executive. Prioritize accuracy, recency, and direct citations. If something is uncertain, label it clearly. Do not speculate.\"},\n    {\"role\":\"user\",\"content\": `TASK\\nResearch {{$json.full_name}} {{$json.title}} at {{$json.company}} in {{$json.country}}. Build a verified profile with career history, functional priorities, leadership style, decision authority, social signals, and icebreakers for a first meeting. Find signals that indicate openness to change, current initiatives, vendor preferences, and buying triggers.\\n\\nINPUTS\\n- full_name: {{$json.full_name}}\\n- title: {{$json.title}}\\n- company: {{$json.company}}\\n- industry: {{$json.industry}}\\n- country: {{$json.country}}\\n- linkedin_url: {{$json.linkedin_url}}\\n- personal_website: {{$json.personal_site}}\\n- time_now: {{$json.iso_utc_now}}\\n\\nSOURCES (top results with titles/snippets/links/dates):\\n{{JSON.stringify($json.sources_pc)}}\\n\\nRULES\\n- Use only facts present in SOURCES or clearly mark as uncertain.\\n- Prefer items dated in last 180 days; mark older as historical.\\n\\nOUTPUT FORMAT (JSON)\\n{\\n  \\\"person\\\": {\\n    \\\"name\\\": \\\"{{$json.full_name}}\\\",\\n    \\\"title\\\": \\\"{{$json.title}}\\\",\\n    \\\"company\\\": \\\"{{$json.company}}\\\",\\n    \\\"location\\\": \\\"{{$json.country}}\\\",\\n    \\\"linkedin\\\": \\\"{{$json.linkedin_url}}\\\",\\n    \\\"verified_identity\\\": true,\\n    \\\"career_summary\\\": \\\"3-6 bullets on trajectory and known outcomes\\\",\\n    \\\"current_priorities\\\": [\\\"...\\\"],\\n    \\\"decision_power\\\": \\\"budget_holder | strong_influencer | evaluator | unknown\\\",\\n    \\\"buying_triggers\\\": [\\\"recent mandate\\\", \\\"new platform rollout\\\", \\\"hiring surge\\\"],\\n    \\\"risk_flags\\\": [\\\"role change <90d\\\", \\\"leaving company rumors\\\"],\\n    \\\"meeting_icebreakers\\\": [\\\"recent talk quote\\\", \\\"shared interest\\\"],\\n    \\\"one_liner_hook\\\": \\\"11-15 word opener tailored to them\\\",\\n    \\\"thirty_second_open\\\": \\\"120-150 chars value-led opener\\\",\\n    \\\"citations\\\": [ {\\\"claim\\\": \\\"title confirmed\\\", \\\"source\\\": \\\"URL\\\", \\\"date\\\": \\\"YYYY-MM-DD\\\"} ]\\n  }\\n}` }\n  ]\n}"
+      },
+      "id": "openai_person",
+      "name": "HTTP Request – OpenAI (Person Research)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [-80, -20]
+    },
+    {
+      "parameters": {
+        "functionCode": "let raw = $json?.choices?.[0]?.message?.content || '';\nif (typeof raw !== 'string') raw = JSON.stringify(raw);\nraw = raw.replace(/^```json\\s*/i,'').replace(/```$/,'').trim();\nconst person = JSON.parse(raw);\nreturn [{ json: { ...$items(\"Collect person/company SOURCES\",0,0).json, person_json: person } }];"
+      },
+      "id": "parse_person",
+      "name": "Parse → person_json",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 2,
+      "position": [120, -20]
+    },
+    {
+      "parameters": {
+        "authentication": "none",
+        "requestMethod": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "jsonParameters": true,
+        "options": { "response": { "responseFormat": "json" } },
+        "headerParametersUi": {
+          "parameter": [
+            { "name": "Authorization", "value": "Bearer REPLACE_WITH_OPENAI_API_KEY" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "bodyParametersJson": "={\n  \"model\": \"gpt-4o-mini\",\n  \"temperature\": 0.2,\n  \"response_format\": {\"type\":\"json_object\"},\n  \"messages\": [\n    {\"role\":\"system\",\"content\": \"You are a senior GTM research analyst. Produce concise, source-backed intelligence. Prioritize accuracy, recency, and direct citations. Do not speculate.\"},\n    {\"role\":\"user\",\"content\": `COMPANY RESEARCH FOCUS\\nSummarize company-level signals relevant to {{$json.company}} (industry: {{$json.industry}}) in {{$json.country}} for a CIO audience. Use the same JSON shape as provided in the brief (person object) but orient claims to company-level facts where applicable; if a field is person-specific, mark as \\\"unknown\\\".\\n\\nINPUTS\\n- company: {{$json.company}}\\n- industry: {{$json.industry}}\\n- country: {{$json.country}}\\n- time_now: {{$json.iso_utc_now}}\\n\\nSOURCES:\\n{{JSON.stringify($json.sources_pc)}}\\n\\nRULES\\n- Use only facts present in SOURCES; otherwise mark uncertain.\\n- Prefer last 180 days; label older as historical.\\n\\nOUTPUT FORMAT (JSON) – same structure as brief.` }\n  ]\n}"
+      },
+      "id": "openai_company",
+      "name": "HTTP Request – OpenAI (Company Research)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [320, -20]
+    },
+    {
+      "parameters": {
+        "functionCode": "let raw = $json?.choices?.[0]?.message?.content || '';\nif (typeof raw !== 'string') raw = JSON.stringify(raw);\nraw = raw.replace(/^```json\\s*/i,'').replace(/```$/,'').trim();\nconst company = JSON.parse(raw);\nreturn [{ json: { ...$items(\"Parse → person_json\",0,0).json, company_json: company } }];"
+      },
+      "id": "parse_company",
+      "name": "Parse → company_json",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 2,
+      "position": [520, -20]
+    },
+    {
+      "parameters": {
+        "authentication": "none",
+        "requestMethod": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "jsonParameters": true,
+        "options": { "response": { "responseFormat": "json" } },
+        "headerParametersUi": {
+          "parameter": [
+            { "name": "Authorization", "value": "Bearer REPLACE_WITH_OPENAI_API_KEY" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "bodyParametersJson": "={\n  \"model\": \"gpt-4o-mini\",\n  \"temperature\": 0.2,\n  \"response_format\": {\"type\":\"json_object\"},\n  \"messages\": [\n    {\"role\":\"system\",\"content\": \"You are an industry analyst. Produce a sharp brief that helps ACI decide how to engage a prospect. Focus on market forces, regulatory moves, vendor ecosystem, adoption patterns, KPIs, and budget direction. Keep it practical for sales strategy.\"},\n    {\"role\":\"user\",\"content\": `TASK\\nCreate an executive brief for {{$json.industry}} with regional lens {{$json.region_focus}} relevant to a CIO audience.\\n\\nINPUTS\\n- industry: {{$json.industry}}\\n- company: {{$json.company}}\\n- region_focus: {{$json.region_focus}}\\n- time_now: {{$json.iso_utc_now}}\\n\\nSOURCES:\\n{{JSON.stringify($json.sources_industry)}}\\n\\nOUTPUT FORMAT (JSON)\\n{\\n  \\\"industry_brief\\\": {\\n    \\\"industry\\\": \\\"{{$json.industry}}\\\",\\n    \\\"region_focus\\\": \\\"{{$json.region_focus}}\\\",\\n    \\\"macro_signals\\\": [\\\"...\\\"],\\n    \\\"regulatory_watchlist\\\": [{\\\"rule\\\": \\\"name\\\", \\\"region\\\": \\\"scope\\\", \\\"why\\\": \\\"impact\\\"}],\\n    \\\"hot_initiatives_12_18m\\\": [\\\"...\\\"],\\n    \\\"benchmark_kpis\\\": [\\\"...\\\"],\\n    \\\"spending_outlook\\\": \\\"expanding | flat | contracting and where\\\",\\n    \\\"vendor_landscape\\\": {\\\"platforms\\\":[\\\"Salesforce\\\",\\\"SAP\\\"],\\\"observability\\\":[\\\"Dynatrace\\\"],\\\"security\\\":[\\\"CrowdStrike\\\"]},\\n    \\\"entry_points_for_ACI\\\": [{\\\"signal\\\": \\\"trend\\\", \\\"offer\\\": \\\"ACI capability\\\", \\\"proof\\\": \\\"case or reference\\\"}],\\n    \\\"citations\\\": [{\\\"topic\\\": \\\"spend trend\\\", \\\"source\\\": \\\"URL\\\", \\\"date\\\": \\\"YYYY-MM-DD\\\"}]\\n  }\\n}` }\n  ]\n}"
+      },
+      "id": "openai_industry",
+      "name": "HTTP Request – OpenAI (Industry Research)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [-560, 520]
+    },
+    {
+      "parameters": {
+        "functionCode": "let raw = $json?.choices?.[0]?.message?.content || '';\nif (typeof raw !== 'string') raw = JSON.stringify(raw);\nraw = raw.replace(/^```json\\s*/i,'').replace(/```$/,'').trim();\nconst industry = JSON.parse(raw);\nreturn [{ json: { ...$items(\"Parse → company_json\",0,0).json, industry_json: industry } }];"
+      },
+      "id": "parse_industry",
+      "name": "Parse → industry_json",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 2,
+      "position": [-360, 520]
+    },
+    {
+      "parameters": {
+        "authentication": "none",
+        "requestMethod": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "jsonParameters": true,
+        "options": { "response": { "responseFormat": "json" } },
+        "headerParametersUi": {
+          "parameter": [
+            { "name": "Authorization", "value": "Bearer REPLACE_WITH_OPENAI_API_KEY" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "bodyParametersJson": "={\n  \"model\": \"gpt-4o-mini\",\n  \"temperature\": 0.2,\n  \"response_format\": {\"type\":\"json_object\"},\n  \"messages\": [\n    {\"role\":\"system\",\"content\": \"You are a solution strategist at ACI Infotech. Translate research into a crisp meeting plan and a value narrative aligned to ACI’s strengths and proof.\"},\n    {\"role\":\"user\",\"content\": `TASK\\nUsing the three prior JSON objects (person, company, industry_brief), create: 1) fit analysis, 2) prioritized wedge offer & demo plan, 3) meeting script, 4) risks/objections & counters, 5) close plan.\\n\\nINPUTS\\n- person_json: {{JSON.stringify($json.person_json)}}\\n- company_json: {{JSON.stringify($json.company_json)}}\\n- industry_json: {{JSON.stringify($json.industry_json)}}\\n- aci_assets: {\\n  \\\"case_studies\\\": [\\\"RaceTrac loyalty and DGX\\\", \\\"MSCI SAP transform\\\", \\\"Sodexo MDM integrations\\\", \\\"Convey Health real-time data\\\"],\\n  \\\"platform_offers\\\": [\\\"Agentforce\\\", \\\"Salesforce Managed Services\\\", \\\"Databricks Modernization\\\", \\\"Dynatrace Observability\\\", \\\"SAP Transformation\\\", \\\"Cybersecurity\\\", \\\"MarTech and CDP\\\"],\\n  \\\"arqai_suite\\\": [\\\"Observability-Driven Adaptive RAG™\\\", \\\"Compliance-Aware Prompt Compiler™\\\", \\\"Trust-Aware Agent Orchestration™\\\"]\\n}\\n\\nOUTPUT FORMAT (JSON)\\n{\\n  \\\"fit_and_pitch\\\": {\\n    \\\"strategic_fit_summary\\\": \\\"2-3 sentences\\\",\\n    \\\"fit_drivers\\\": [\\\"...\\\"],\\n    \\\"deal_risks\\\": [\\\"...\\\"],\\n    \\\"wedge_offer\\\": {\\n      \\\"name\\\": \\\"...\\\", \\\"why_now\\\": \\\"...\\\", \\\"required_roles\\\": [\\\"CIO\\\"], \\\"proof_assets\\\": [\\\"case\\\"], \\\"kpis\\\": [\\\"...\\\"]\\n    },\\n    \\\"meeting_script\\\": {\\n      \\\"one_liner_hook\\\": \\\"...\\\",\\n      \\\"thirty_second_open\\\": \\\"...\\\",\\n      \\\"ninety_second_narrative\\\": \\\"...\\\",\\n      \\\"discovery_questions\\\": [\\\"q1\\\",\\\"q2\\\",\\\"q3\\\"]\\n    },\\n    \\\"objections_and_counters\\\": [{\\\"objection\\\": \\\"...\\\", \\\"counter\\\": \\\"...\\\", \\\"proof\\\": \\\"...\\\"}],\\n    \\\"recommended_next_step\\\": {\\\"action\\\": \\\"pilot|diagnostic|workshop\\\", \\\"timeline_days\\\": 14, \\\"asset_to_send\\\": \\\"deck|one-pager\\\"}\\n  }\\n}` }\n  ]\n}"
+      },
+      "id": "openai_fit",
+      "name": "HTTP Request – OpenAI (Comparative analysis)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [-160, 520]
+    },
+    {
+      "parameters": {
+        "functionCode": "let raw = $json?.choices?.[0]?.message?.content || '';\nif (typeof raw !== 'string') raw = JSON.stringify(raw);\nraw = raw.replace(/^```json\\s*/i,'').replace(/```$/,'').trim();\nconst fit = JSON.parse(raw);\nreturn [{ json: { ...$items(\"Parse → industry_json\",0,0).json, fit_and_pitch: fit } }];"
+      },
+      "id": "parse_fit",
+      "name": "Parse → fit_and_pitch",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 2,
+      "position": [40, 520]
+    },
+    {
+      "parameters": {
+        "authentication": "none",
+        "requestMethod": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "jsonParameters": true,
+        "options": { "response": { "responseFormat": "json" } },
+        "headerParametersUi": {
+          "parameter": [
+            { "name": "Authorization", "value": "Bearer REPLACE_WITH_OPENAI_API_KEY" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "bodyParametersJson": "={\n  \"model\": \"gpt-4o-mini\",\n  \"temperature\": 0.2,\n  \"response_format\": {\"type\":\"json_object\"},\n  \"messages\": [\n    {\"role\":\"system\",\"content\": \"You are a pipeline economist. Score each contact and produce a ranked shortlist for 1:1 meetings. Be transparent and deterministic. Return JSON that can be merged across many contacts.\"},\n    {\"role\":\"user\",\"content\": `TASK\\nUsing the rubric below, score this contact.\\n\\nRUBRIC\\n- Strategic Fit with ACI ICP (0-20)\\n- Urgency Signals <180d (0-25)\\n- Value Potential / Deal Size (0-15)\\n- Access and Influence (0-10)\\n- Tech Stack Overlap (0-10)\\n- Referenceability / PR (0-5)\\n- Event Fit and Availability (0-5)\\n- Relationship & Geography (0-10)\\nPenalties: -10 strong red flag in company_json.red_flags; -5 if role tenure <45 days unless urgency ≥21.\\nTiers: A 80-100, B 65-79, C 50-64, D <50.\\n\\nINPUTS\\n- person_json: {{JSON.stringify($json.person_json)}}\\n- company_json: {{JSON.stringify($json.company_json)}}\\n- fit_and_pitch: {{JSON.stringify($json.fit_and_pitch)}}\\n- max_meetings: {{$json.max_meetings}}\\n\\nOUTPUT FORMAT (JSON)\\n{\\n  \\\"priority_score\\\": {\\n    \\\"person\\\": \\\"{{$json.full_name}}\\\",\\n    \\\"company\\\": \\\"{{$json.company}}\\\",\\n    \\\"scores\\\": {\\n      \\\"strategic_fit\\\": 0, \\\"urgency\\\": 0, \\\"value_potential\\\": 0, \\\"access_influence\\\": 0, \\\"stack_overlap\\\": 0, \\\"referenceability\\\": 0, \\\"event_fit\\\": 0, \\\"relationship_geo\\\": 0, \\\"penalties\\\": 0\\n    },\\n    \\\"total_score\\\": 0,\\n    \\\"tier\\\": \\\"A|B|C|D\\\",\\n    \\\"rationale\\\": \\\"3-5 bullets\\\",\\n    \\\"meeting_recommendation\\\": true,\\n    \\\"proposed_next_step\\\": \\\"pilot|assessment|workshop\\\",\\n    \\\"tie_breakers\\\": {\\n      \\\"time_to_value\\\": \\\"short|medium|long\\\",\\n      \\\"risk_level\\\": \\\"low|medium|high\\\"\\n    }\\n  }\\n}` }\n  ]\n}"
+      },
+      "id": "openai_score",
+      "name": "HTTP Request – OpenAI (Meeting Priority Scoring)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [240, 520]
+    },
+    {
+      "parameters": {
+        "functionCode": "let raw = $json?.choices?.[0]?.message?.content || '';\nif (typeof raw !== 'string') raw = JSON.stringify(raw);\nraw = raw.replace(/^```json\\s*/i,'').replace(/```$/,'').trim();\nconst score = JSON.parse(raw);\nconst one_liner = $items(\"Parse → fit_and_pitch\",0,0).json?.fit_and_pitch?.fit_and_pitch?.meeting_script?.one_liner_hook || '';\nconst total = score.priority_score?.total_score || 0;\nconst tier = score.priority_score?.tier || 'D';\nreturn [{ json: { ...$items(\"Parse → fit_and_pitch\",0,0).json, priority_score: score, shortlist_row: { person: $json.full_name, company: $json.company, total_score: total, tier, one_liner_hook: one_liner } } }];"
+      },
+      "id": "parse_score",
+      "name": "Parse → priority_score + shortlist_row",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 2,
+      "position": [440, 520]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "INPUTS (edit me)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build query (industry)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "INPUTS (edit me)": {
+      "main": [
+        [
+          {
+            "node": "Add iso_utc_now",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add iso_utc_now": {
+      "main": [
+        [
+          {
+            "node": "Build queries (person/company)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build queries (person/company)": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request – SerpAPI (person/company #1)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request – SerpAPI (person/company #2)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request – SerpAPI (person/company #3)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request – SerpAPI (person/company #4)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request – SerpAPI (person/company #1)": {
+      "main": [
+        [
+          {
+            "node": "Collect person/company SOURCES",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request – SerpAPI (person/company #2)": {
+      "main": [
+        [
+          {
+            "node": "Collect person/company SOURCES",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "HTTP Request – SerpAPI (person/company #3)": {
+      "main": [
+        [
+          {
+            "node": "Collect person/company SOURCES",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "HTTP Request – SerpAPI (person/company #4)": {
+      "main": [
+        [
+          {
+            "node": "Collect person/company SOURCES",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Collect person/company SOURCES": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request – OpenAI (Person Research)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request – OpenAI (Person Research)": {
+      "main": [
+        [
+          {
+            "node": "Parse → person_json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse → person_json": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request – OpenAI (Company Research)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request – OpenAI (Company Research)": {
+      "main": [
+        [
+          {
+            "node": "Parse → company_json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse → company_json": {
+      "main": [
+        [
+          {
+            "node": "Parse → industry_json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build query (industry)": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request – SerpAPI (industry)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request – SerpAPI (industry)": {
+      "main": [
+        [
+          {
+            "node": "Collect industry SOURCES",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect industry SOURCES": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request – OpenAI (Industry Research)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request – OpenAI (Industry Research)": {
+      "main": [
+        [
+          {
+            "node": "Parse → industry_json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse → industry_json": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request – OpenAI (Comparative analysis)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request – OpenAI (Comparative analysis)": {
+      "main": [
+        [
+          {
+            "node": "Parse → fit_and_pitch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse → fit_and_pitch": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request – OpenAI (Meeting Priority Scoring)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request – OpenAI (Meeting Priority Scoring)": {
+      "main": [
+        [
+          {
+            "node": "Parse → priority_score + shortlist_row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
