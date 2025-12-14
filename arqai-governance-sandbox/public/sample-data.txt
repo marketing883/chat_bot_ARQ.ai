@@ -1,0 +1,27 @@
+ArqAI Platform Overview
+
+ArqAI is an enterprise-grade governance platform for Agentic AI systems. It provides three core layers of protection:
+
+1. Compliance-Aware Compiler
+The compiler analyzes every user prompt for sensitive data patterns including PII (Personally Identifiable Information), financial data, and health records. It detects entities such as social security numbers, email addresses, phone numbers, credit card information, and medical records.
+
+2. Trust-Aware Orchestrator
+The orchestrator calculates risk scores using a weighted formula: (Sensitivity Score × 0.7) + (Irreversibility Score × 0.3). Based on the risk assessment, it either mints capability tokens to grant access or denies requests that exceed acceptable risk thresholds.
+
+3. Observability-Driven Adaptive RAG
+The RAG (Retrieval-Augmented Generation) layer monitors signal quality in real-time and detects drift in the system's behavior. When drift is detected, the system automatically applies corrections such as re-ranking results and adjusting context windows.
+
+Key Features:
+- Real-time governance visualization
+- Privacy-first architecture with in-memory processing
+- Enterprise-grade security controls
+- Automatic compliance enforcement
+- Audit logging for all sensitive operations
+
+Use Cases:
+- Financial services requiring strict PII protection
+- Healthcare applications managing PHI (Protected Health Information)
+- Legal document processing with confidentiality requirements
+- Government systems with classified information handling
+
+ArqAI ensures that no sensitive data is accessed without proper authorization, providing organizations with confidence in their AI deployments.
